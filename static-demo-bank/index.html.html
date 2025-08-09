@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Static Demo Bank</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    h1, h2 { text-align: center; }
+    input, button { padding: 8px; margin-top: 8px; width: 100%; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .hidden { display: none; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 6px 0; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Static Demo Bank</h1>
+
+    <div id="loginView">
+      <h2>Login</h2>
+      <input type="text" id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p id="loginMsg" style="color:red;"></p>
+    </div>
+
+    <div id="dashboardView" class="hidden">
+      <h2>Welcome, <span id="displayUser"></span></h2>
+      <p>Balance: $<span id="balance">0.00</span></p>
+      <input type="number" id="amount" placeholder="Amount to send" />
+      <button onclick="transfer()">Send Money</button>
+      <h3>Transactions</h3>
+      <ul id="transactions"></ul>
+      <button onclick="logout()" style="background:#6c757d;">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    const demoUser = { username: "user", password: "pass", balance: 1000, transactions: [] };
+
+    function login() {
+      const u = document.getElementById("username").value;
+      const p = document.getElementById("password").value;
+      if (u === demoUser.username && p === demoUser.password) {
+        document.getElementById("displayUser").innerText = u;
+        updateDashboard();
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        document.getElementById("loginMsg").innerText = "";
+      } else {
+        document.getElementById("loginMsg").innerText = "Invalid username or password.";
+      }
+    }
+
+    function updateDashboard() {
+      document.getElementById("balance").innerText = demoUser.balance.toFixed(2);
+      const txList = document.getElementById("transactions");
+      txList.innerHTML = "";
+      demoUser.transactions.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = `${t.date} — ${t.memo} — $${t.amount}`;
+        txList.appendChild(li);
+      });
+    }
+
+    function transfer() {
+      const amtInput = document.getElementById("amount");
+      const amt = parseFloat(amtInput.value);
+      if (isNaN(amt) || amt <= 0) {
+        alert("Invalid amount");
+        return;
+      }
+      if (amt > demoUser.balance) {
+        alert("Insufficient funds");
+        return;
+      }
+      demoUser.balance -= amt;
+      demoUser.transactions.unshift({
+        date: new Date().toLocaleString(),
+        memo: "Transfer",
+        amount: -amt
+      });
+      updateDashboard();
+      amtInput.value = "";
+    }
+
+    function logout() {
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+  </script>
+</body>
+</html>
